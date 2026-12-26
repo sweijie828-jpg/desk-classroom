@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7fa">
+  <title>桌面课堂</title>
+  <link rel="icon" href="/assets/book.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/classroom.css">
+  <link rel="stylesheet" href="/adaptive.css">
+  <script type="module" src="/classroom.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/assets/book.svg" alt=""><h1>桌面课堂</h1></div>
+    <button id="bridge" class="bridge" aria-label="Codex 接口设置" title="Codex 接口设置" aria-pressed="false">
+      <span class="signal" aria-hidden="true"></span><span id="bridge-label">Codex 接口</span></button>
+    <div class="top-actions">
+      <button id="live-chip" title="取景中，点击管理摄像头" aria-label="取景中，管理摄像头" hidden><i data-i="camera"></i><span>取景中</span></button>
+      <div id="clock" class="clock" title="本次上课时间"><i data-i="clock"></i><time id="elapsed">00:00</time></div>
+      <button id="save-top" class="icon" aria-label="保存本页图片" title="保存本页图片"><i data-i="save"></i></button>
+      <button id="settings-open" class="icon" aria-label="教室设置" title="教室设置"><i data-i="settings"></i></button>
+      <button class="quit" id="finish">结束课堂</button>
+    </div>
+  </header>
+  <main id="room" aria-label="学习区">
+    <section id="camera" class="pane">
+      <header class="pane-head">
+        <div class="pane-name"><i data-i="camera"></i><h2>桌面取景</h2><span id="cam-state" class="state">未开启</span></div>
+        <div class="bar">
+          <button class="icon" id="cam-rotate" aria-label="旋转画面" title="顺时针旋转"><i data-i="rotate"></i></button>
+          <button class="icon" id="cam-freeze" aria-label="定格画面" title="定格画面"><i data-i="pause"></i></button>
+          <button class="icon" id="cam-settings" aria-label="摄像头设置" title="摄像头设置"><i data-i="sliders"></i></button>
+          <button class="icon" id="cam-full" aria-label="放大桌面取景" title="放大桌面取景"><i data-i="expand"></i></button>
+        </div>
+      </header>
+      <div id="capture-area" class="capture-area">
+        <div id="viewport" hidden tabindex="0" aria-label="桌面画面，双击切换原始比例，放大后可拖动，方向键移动">
+          <video id="desk" muted playsinline hidden></video>
+          <canvas id="still" hidden></canvas>
+        </div>
+        <div id="camera-empty" class="camera-empty">
+          <img class="camera-art" alt="" src="/assets/desk.svg" draggable="false">
+          <strong id="cam-msg">摄像头已关闭</strong><p id="cam-note">打开后，在这里查看纸面作业。</p>
+          <div class="desk-options">
+            <button id="cam-retry" class="solid">打开摄像头</button>
+          </div>
+        </div>
+        <div class="cam-livebar">
+          <button id="cam-power" hidden><i data-i="camera"></i><span>开启摄像头</span></button>
+          <span id="cam-keep" hidden><i data-i="snow"></i>画面已定格</span>
+        </div>
+        <button id="pip" aria-label="交换两路画面" title="交换两路画面" hidden><video id="face" muted playsinline></video></button>
+        <div id="lens" hidden class="lens">
+          <button id="zoom-out" aria-label="缩小取景" title="缩小"><i data-i="minus"></i></button>
+          <button id="zoom-now" aria-label="恢复整幅取景" title="恢复整幅画面">1.0×</button>
+          <button id="zoom-in" aria-label="放大取景" title="放大"><i data-i="plus"></i></button>
+          <span class="divider"></span>
+          <button id="cam-native" aria-label="查看原始像素" title="双击查看原始像素"><i data-i="target"></i></button>
+        </div>
+      </div>
+    </section>
+    <div id="split" tabindex="0" role="separator" aria-label="调整左右宽度" aria-orientation="vertical" aria-valuemin="26" aria-valuemax="65" aria-valuenow="46"></div>
+    <section id="right" class="pane">
+      <header class="pane-head" id="board-head">
+        <div class="pane-name"><i data-i="board"></i><h2>教学白板</h2>
+        </div>
+        <div class="bar">
+          <button id="pen" class="icon" aria-label="画笔" title="画笔（P）" aria-pressed="true"><i data-i="pen"></i></button>
+          <button id="type" class="icon" aria-label="写文字或算式" title="写文字或算式（T）"><i data-i="text"></i></button>
+          <button id="eraser" class="icon" aria-label="橡皮擦" title="点击或划过笔迹擦除（E）"><i data-i="eraser"></i></button>
+          <button id="undo" class="icon" aria-label="撤销" title="撤销（Ctrl+Z）"><i data-i="undo"></i></button>
+          <button id="redo" class="icon" aria-label="重做" title="重做（Ctrl+Y）"><i data-i="redo"></i></button>
+          <button id="more" class="icon" aria-label="白板工具" title="白板工具"><i data-i="more"></i></button>
+          <button id="board-full" class="icon" aria-label="放大教学白板" title="放大教学白板"><i data-i="expand"></i></button>
+        </div>
+      </header>
+      <div id="board-space" class="board-space">
+        <div id="paper" tabindex="0" aria-label="可书写的白板">
+          <div id="board-hint" aria-hidden="true">
+            <span class="nib"><i data-i="pen"></i></span>
+            <strong>在这里写板书</strong>
+            <span>直接书写，或按 <kbd>T</kbd> 输入文字和算式</span>
+          </div>
+          <svg id="writing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 675" aria-label="白板内容" role="img"></svg>
+        </div>
+        <div id="board-foot" class="board-foot">
+          <div class="page-controls">
+            <button class="icon" id="prev-page" aria-label="上一页板书" title="上一页"><i data-i="left"></i></button>
+            <button id="pages" aria-label="选择板书页" title="选择板书页">1 / 1</button>
+            <button class="icon" id="next-page" aria-label="下一页板书" title="下一页"><i data-i="right"></i></button>
+          </div>
+          <div class="palette" aria-label="画笔颜色">
+            <button data-color="ink" aria-label="深蓝" title="深蓝" aria-pressed="true"></button>
+            <button data-color="blue" aria-label="蓝色" title="蓝色"></button>
+            <button data-color="red" aria-label="珊瑚红" title="珊瑚红"></button>
+            <button data-color="green" aria-label="叶绿" title="叶绿"></button>
+            <button id="highlighter" class="icon" aria-label="荧光笔" title="荧光笔（H）"><i data-i="marker"></i></button>
+          </div>
+          <button id="new-page" class="quiet"><i data-i="plus"></i><span>新一页</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><button id="dismiss" class="icon" aria-label="关闭"><i data-i="close"></i></button></header>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <section id="goodbye" hidden></section>
+  <noscript>请在启用 JavaScript 的现代浏览器中打开教室。</noscript>
+</body>
+</html>
